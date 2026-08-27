@@ -1,12 +1,15 @@
 package glaze
 
 import (
+	"errors"
 	"sync"
 
 	"kilnfiring/internal/dryer"
 	"kilnfiring/internal/event"
 	"kilnfiring/internal/store"
 )
+
+var errDryerNotDone = errors.New("greenware drying is not complete")
 
 type Controller struct {
 	store    *store.Store

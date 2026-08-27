@@ -11,6 +11,9 @@ func (c *Controller) StartRetry() error {
 }
 
 func (c *Controller) apply(announce bool) error {
+	if !c.dryerCtl.IsDone() {
+		return errDryerNotDone
+	}
 	c.mu.Lock()
 	c.glazed = true
 	c.mu.Unlock()
