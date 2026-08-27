@@ -1,12 +1,15 @@
 package conv
 
 import (
+	"errors"
 	"sync"
 
 	"kilnfiring/internal/event"
 	"kilnfiring/internal/roller"
 	"kilnfiring/internal/store"
 )
+
+var errGapNotConfirmed = errors.New("kiln entry gap has not been confirmed")
 
 type stateSnapshot struct {
 	FedCount int

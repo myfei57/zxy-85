@@ -318,6 +318,7 @@ func (s *Server) handleReset(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 	s.dryerCtl.Reset()
+	s.rollerCtl.Reset()
 	s.recordAudit("reset", "console", "platform state reset")
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
 }

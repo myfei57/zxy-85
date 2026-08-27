@@ -11,6 +11,10 @@ func (c *Controller) Refill(gapMeters float64) error {
 }
 
 func (c *Controller) advance(gapMeters float64, announce bool) error {
+	// 窑口间距确认前不得送料，否则前后坯体会在入口碰撞。
+	if !c.rollerCtl.GapConfirmed() {
+		return errGapNotConfirmed
+	}
 	c.mu.Lock()
 	c.fedCount++
 	c.lastGap = gapMeters
