@@ -47,7 +47,13 @@ func (c *Controller) AirEstablished() bool {
 }
 
 func (c *Controller) Ignite() error {
-	if err := c.gas.Open(false); err != nil {
+	// Gas must not enter the chamber before combustion air is established:
+	// otherwise unburnt gas pools ahead of the spark, causing a hard
+	// light-off explosion and a kiln-pressure spike.
+	if !c.air.Established() {
+		return errNoAir
+	}
+	if err := c.gas.Open(c.air.Established()); err != nil {
 		return err
 	}
 	c.mu.Lock()

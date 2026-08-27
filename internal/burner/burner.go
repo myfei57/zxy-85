@@ -12,6 +12,7 @@ import (
 
 var errInterlocked = errors.New("ignition interlock is held")
 var errNoBurner = errors.New("no burner is mapped for the zone")
+var errNoAir = errors.New("combustion air not established before ignition")
 
 type Controller struct {
 	store     *store.Store
