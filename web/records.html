@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>操作记录查询</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; background: #f4f6f8; color: #222; }
+h1 { font-size: 22px; }
+table { width: 100%; border-collapse: collapse; background: #fff; margin-top: 16px; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>审计记录查询</h1>
+<table>
+<thead><tr><th>时间</th><th>动作</th><th>对象</th><th>详情</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<script>
+async function refresh() {
+  const res = await fetch('/api/records');
+  const data = await res.json();
+  const rows = data.audit.map(function (entry) {
+    return '<tr><td>' + new Date(entry.at).toLocaleString() + '</td><td>' + entry.action +
+      '</td><td>' + entry.target + '</td><td>' + entry.detail + '</td></tr>';
+  }).join('');
+  document.getElementById('rows').innerHTML = rows || '<tr><td colspan="4">暂无记录</td></tr>';
+}
+refresh();
+setInterval(refresh, 5000);
+</script>
+</body>
+</html>
