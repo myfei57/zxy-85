@@ -1,9 +1,7 @@
 package temp
 
 func (c *Controller) setLatch(held bool) {
-	if held {
-		c.latchHeld = true
-	}
+	c.latchHeld = held
 }
 
 func (c *Controller) LatchHeld() bool {

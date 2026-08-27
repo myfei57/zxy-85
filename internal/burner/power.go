@@ -2,9 +2,7 @@ package burner
 
 func (c *Controller) SetLatchPower(held bool) {
 	c.mu.Lock()
-	if held {
-		c.lowPower = true
-	}
+	c.lowPower = held
 	c.mu.Unlock()
 }
 
