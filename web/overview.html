@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<title>窑炉总览</title>
+<style>
+body { font-family: "Microsoft YaHei", sans-serif; margin: 24px; background: #f4f6f8; color: #222; }
+h1 { font-size: 22px; }
+.grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 16px; }
+.card { background: #fff; border-radius: 8px; padding: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.12); }
+.card h3 { margin: 0 0 8px; font-size: 14px; color: #666; }
+.value { font-size: 20px; font-weight: 600; }
+.ok { color: #2e7d32; }
+.bad { color: #c62828; }
+table { width: 100%; border-collapse: collapse; margin-top: 18px; background: #fff; }
+th, td { border: 1px solid #ddd; padding: 8px; text-align: left; font-size: 14px; }
+</style>
+</head>
+<body>
+<h1>窑炉辊道烧成总览</h1>
+<div class="grid">
+  <div class="card"><h3>窑温曲线</h3><div class="value" id="curve">-</div></div>
+  <div class="card"><h3>辊道状态</h3><div class="value" id="roller">-</div></div>
+  <div class="card"><h3>燃烧器功率</h3><div class="value" id="power">-</div></div>
+  <div class="card"><h3>窑内报警</h3><div class="value" id="alarm">-</div></div>
+  <div class="card"><h3>烘干</h3><div class="value" id="dryer">-</div></div>
+  <div class="card"><h3>施釉</h3><div class="value" id="glaze">-</div></div>
+  <div class="card"><h3>进窑数量</h3><div class="value" id="fed">-</div></div>
+  <div class="card"><h3>排烟风机</h3><div class="value" id="exhaust">-</div></div>
+</div>
+<table>
+<thead><tr><th>分区</th><th>传感器均值</th><th>燃烧器</th><th>分区段数</th><th>调整功率</th></tr></thead>
+<tbody id="zones"></tbody>
+</table>
+<script>
+function light(value) {
+  if (value === true) return '<span class="ok">运行</span>';
+  if (value === false) return '<span class="bad">停止</span>';
+  return value;
+}
+async function refresh() {
+  const res = await fetch('/api/state');
+  const state = await res.json();
+  document.getElementById('curve').textContent = state.curve.soak_temp.toFixed(0) + ' °C';
+  document.getElementById('roller').innerHTML = light(state.roller_running);
+  document.getElementById('power').textContent = (state.burner_power * 100).toFixed(0) + '%';
+  document.getElementById('alarm').textContent = state.alarm || '无';
+  document.getElementById('dryer').innerHTML = light(state.dryer_done);
+  document.getElementById('glaze').innerHTML = light(state.glaze_glazed);
+  document.getElementById('fed').textContent = state.fed_count;
+  document.getElementById('exhaust').innerHTML = light(state.exhaust_running);
+  const rows = state.zones.map(function (zone) {
+    return '<tr><td>' + zone + '</td><td>' + (state.zone_averages[zone] || 0).toFixed(1) +
+      '</td><td>' + state.zone_burners[zone] + '</td><td>' + state.zone_section_counts[zone] +
+      '</td><td>' + ((state.burner_adjustments[state.zone_burners[zone]] || 0) * 100).toFixed(0) + '%</td></tr>';
+  }).join('');
+  document.getElementById('zones').innerHTML = rows;
+}
+refresh();
+setInterval(refresh, 3000);
+</script>
+</body>
+</html>
